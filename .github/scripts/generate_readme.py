@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 
 import os
-from dataclasses import dataclass
 from html import escape
 from pathlib import Path
 from urllib.parse import quote
@@ -25,6 +24,7 @@ def format_size(size: int) -> str:
 
 
 # Find wallpapers. No conversion — files are read as-is for their dimensions.
+# Each entry is a tuple: (name, source, dimension).
 images = []
 
 for file in ROOT.rglob("*"):
@@ -46,7 +46,7 @@ for file in ROOT.rglob("*"):
         print(f"Skipping invalid image: {file}")
         continue
 
-    images.append(StructImg(name=file.name, source=file, dimension=dimensions))
+    images.append((file.name, file, dimensions))
 
 
 # Calculate repository content size, excluding .git and .github.
@@ -61,19 +61,19 @@ file_bytes = sum(
 # Each image links to its own path in the repo; GitHub shows the download button.
 entries = []
 
-for image in images:
-    width, height = image.dimension
-    name = escape(image.name, quote=True)
-    source = quote(os.path.relpath(image.source, start=README_DIR).replace(os.sep, "/"), safe="/")
+for name, source_path, dimension in images:
+    width, height = dimension
+    name_escaped = escape(name, quote=True)
+    source = quote(os.path.relpath(source_path, start=README_DIR).replace(os.sep, "/"), safe="/")
 
     entries.append(
         f"<p align='center'><a href='{source}'>"
-        f"<img src='{source}' alt='{name}' width='100%' "
+        f"<img src='{source}' alt='{name_escaped}' width='100%' "
         "style='display:block;width:100%;height:auto;border:0;'>"
         "</a></p>"
-        f"<p align='center'>{name}<br>"
+        f"<p align='center'>{name_escaped}<br>"
         f"<code>{width} × {height}</code>&nbsp;·&nbsp;"
-        f"<code>{format_size(image.source.stat().st_size)}</code></p>"
+        f"<code>{format_size(source_path.stat().st_size)}</code></p>"
     )
 
 # Generate Readme
