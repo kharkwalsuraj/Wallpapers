@@ -57,6 +57,13 @@ file_bytes = sum(
     and not any(part in {".git", ".github"} for part in file.relative_to(ROOT).parts)
 )
 
+# GitHub archive URL: snapshot of the branch, no Git history.
+zip_url = (
+    f"https://github.com/"
+    f"{os.environ.get('GITHUB_REPOSITORY', 'kharkwalsuraj/wallpapers')}/archive/refs/heads/"
+    f"{os.environ.get('GITHUB_REF_NAME', 'main')}.zip"
+)
+
 # Build the gallery: image first, then name + dimensions + size below it.
 # Each image links to its own path in the repo; GitHub shows the download button.
 entries = []
@@ -85,12 +92,16 @@ content = "\n\n".join((
     "</div>",
 
     "<div align='center'>"
+    f"<a href='{zip_url}'>"
     f"<img src='https://img.shields.io/badge/"
     f"Repository_Size-{quote(format_size(file_bytes), safe='')}-7c6ff7"
-    "?style=for-the-badge&amp;labelColor=30363d' alt='Repository Size'> "
+    "?style=for-the-badge&amp;labelColor=30363d' alt='Repository Size'>"
+    "</a> "
+    f"<a href='{zip_url}'>"
     f"<img src='https://img.shields.io/badge/"
     f"Wallpapers-{len(images)}-7c6ff7"
     "?style=for-the-badge&amp;labelColor=30363d' alt='Wallpapers'>"
+    "</a>"
     "</div>",
 
     "<h2 align='center'>Gallery</h2>",
