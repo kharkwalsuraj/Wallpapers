@@ -54,21 +54,32 @@ def preview_url(path: Path) -> str:
     return quote(relative.replace(os.sep, "/"), safe="/")
 
 
+def download_url(path: Path) -> str:
+    """Direct raw download URL for a single image (no archive, no history)."""
+    image_path = quote(path.relative_to(ROOT).as_posix(), safe="/")
+    branch = quote(BRANCH, safe="")
+    return (
+        f"https://github.com/{REPOSITORY}/raw/refs/heads/"
+        f"{branch}/{image_path}?download=1"
+    )
+
+
 def wallpaper(image: StructImg) -> str:
-    """Generate one full-width wallpaper entry."""
+    """Generate one full-width wallpaper entry: image, then name, then size."""
     width, height = image.dimension
     dimensions = f"{width} × {height}"
     size = format_size(image.source.stat().st_size)
     name = escape(image.name, quote=True)
     source = preview_url(image.source)
+    download = download_url(image.source)
 
     return (
-        f"<h3 align='center'>{name}</h3>"
-        f"<p align='center'><a href='{source}'>"
+        f"<p align='center'><a href='{download}'>"
         f"<img src='{source}' alt='{name}' width='100%' "
         "style='display:block;width:100%;height:auto;border:0;'>"
         "</a></p>"
-        f"<p align='center'><code>{dimensions}</code>&nbsp;·&nbsp;<code>{size}</code></p>"
+        f"<p align='center'>{name}<br>"
+        f"<code>{dimensions}</code>&nbsp;·&nbsp;<code>{size}</code></p>"
     )
 
 
@@ -80,7 +91,7 @@ def gallery(images: list[StructImg]) -> str:
     return "\n".join(wallpaper(image) for image in images)
 
 
-# Find wallpapers.
+# Find wallpapers. No conversion — files are read as-is for their dimensions.
 images = []
 
 for file in ROOT.rglob("*"):
@@ -115,7 +126,6 @@ file_bytes = sum(
 
 # Generate Readme
 README_DIR.mkdir(parents=True, exist_ok=True)
-repository_zip = (f"https://github.com/{REPOSITORY}/archive/refs/heads/" f"{quote(BRANCH, safe='')}.zip")
 content = "\n\n".join((
     "<div align='center'>"
     "<h1>Wallpapers</h1>"
@@ -123,12 +133,8 @@ content = "\n\n".join((
     "</div>",
 
     "<div align='center'>"
-    f"<a href='{repository_zip}'>"
-    f"{badge('Repository Size', format_size(file_bytes))}"
-    "</a> "
-    f"<a href='{repository_zip}'>"
+    f"{badge('Repository Size', format_size(file_bytes))} "
     f"{badge('Wallpapers', str(len(images)))}"
-    "</a>"
     "</div>",
 
     "<h2 align='center'>Gallery</h2>",
