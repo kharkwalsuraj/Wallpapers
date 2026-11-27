@@ -1,6 +1,6 @@
 <div align='center'><h1>Wallpapers</h1><p>A curated collection of high-resolution wallpapers.</p></div>
 
-<div align='center'><img src='https://img.shields.io/badge/Repository_Size-5.4MB-7c6ff7?style=for-the-badge&amp;labelColor=30363d' alt='Repository Size'> <img src='https://img.shields.io/badge/Wallpapers-2-7c6ff7?style=for-the-badge&amp;labelColor=30363d' alt='Wallpapers'></div>
+<div align='center'><a href='https://github.com/kharkwalsuraj/Wallpapers/archive/refs/heads/main.zip'><img src='https://img.shields.io/badge/Repository_Size-5.4MB-7c6ff7?style=for-the-badge&amp;labelColor=30363d' alt='Repository Size'></a> <a href='https://github.com/kharkwalsuraj/Wallpapers/archive/refs/heads/main.zip'><img src='https://img.shields.io/badge/Wallpapers-2-7c6ff7?style=for-the-badge&amp;labelColor=30363d' alt='Wallpapers'></a></div>
 
 <h2 align='center'>Gallery</h2>
 
