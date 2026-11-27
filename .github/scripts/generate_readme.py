@@ -10,7 +10,6 @@ from PIL import Image
 
 BADGE_BG = "30363d"
 BADGE_ACCENT = "7c6ff7"
-COLUMNS = 2
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".avif", ".gif", ".bmp", ".tif", ".tiff"}
 ROOT = Path(__file__).resolve().parents[2]
 README_DIR = ROOT / ".github"
@@ -36,16 +35,15 @@ def format_size(size: int) -> str:
     return f"{size:.1f}TB"
 
 
-def badge(key: str, value: str, icon: str = "") -> str:
+def badge(key: str, value: str) -> str:
     """Generate a Shields.io badge."""
     label = quote(key.replace("-", "--"), safe="")
     message = quote(value.replace("-", "--"), safe="")
-    logo = (f"&amp;logo={quote(icon, safe='')}&amp;logoColor=white" if icon else "")
 
     return (
         f"<img src='https://img.shields.io/badge/"
         f"{label}-{message}-{BADGE_ACCENT}"
-        f"?style=for-the-badge&amp;labelColor={BADGE_BG}{logo}' "
+        f"?style=for-the-badge&amp;labelColor={BADGE_BG}' "
         f"alt='{escape(key)}: {escape(value, quote=True)}'>"
     )
 
@@ -56,19 +54,8 @@ def preview_url(path: Path) -> str:
     return quote(relative.replace(os.sep, "/"), safe="/")
 
 
-# TODO: individual downloads.
-#
-# def download_url(path: Path) -> str:
-#     image_path = quote(path.relative_to(ROOT).as_posix(), safe="/")
-#     branch = quote(BRANCH, safe="")
-#     return (
-#         f"https://github.com/{REPOSITORY}/raw/refs/heads/"
-#         f"{branch}/{image_path}?download=1"
-#     )
-
-
-def card(image: StructImg) -> str:
-    """Generate a wallpaper card that fills its column."""
+def wallpaper(image: StructImg) -> str:
+    """Generate one full-width wallpaper entry."""
     width, height = image.dimension
     dimensions = f"{width} × {height}"
     size = format_size(image.source.stat().st_size)
@@ -76,44 +63,21 @@ def card(image: StructImg) -> str:
     source = preview_url(image.source)
 
     return (
-        "<td width='50%' valign='top' "
-        "style='width:50%;padding:0;'>"
-        f"<a href='{source}'>"
-        f"<img src='{source}' alt='{name}' "
-        "width='100%' "
+        f"<h3 align='center'>{name}</h3>"
+        f"<p align='center'><a href='{source}'>"
+        f"<img src='{source}' alt='{name}' width='100%' "
         "style='display:block;width:100%;height:auto;border:0;'>"
-        "</a>"
-        "<div align='center'>"
-        f"<div>{name}</div>"
-        f"<div><code>{dimensions}</code>&nbsp;·&nbsp;"
-        f"<code>{size}</code></div>"
-        "</div>"
-        "</td>"
+        "</a></p>"
+        f"<p align='center'><code>{dimensions}</code>&nbsp;·&nbsp;<code>{size}</code></p>"
     )
 
 
 def gallery(images: list[StructImg]) -> str:
-    """Generate a full-width gallery with two equal columns."""
+    """Generate a vertical gallery with one wallpaper per row."""
     if not images:
         return "<p>No wallpapers found.</p>"
 
-    rows = []
-
-    for start in range(0, len(images), COLUMNS):
-        batch = images[start:start + COLUMNS]
-        cells = "".join(card(image) for image in batch)
-
-        if len(batch) < COLUMNS:
-            cells += "<td width='50%' style='width:50%;padding:0;'></td>"
-
-        rows.append(f"<tr>{cells}</tr>")
-
-    return (
-        "<table width='100%' cellpadding='0' cellspacing='0' border='0' "
-        "style='width:100%;max-width:none;table-layout:fixed;"
-        "border-collapse:collapse;margin:0;padding:0;'>"
-        f"<tbody>{''.join(rows)}</tbody></table>"
-    )
+    return "\n".join(wallpaper(image) for image in images)
 
 
 # Find wallpapers.
@@ -154,28 +118,24 @@ README_DIR.mkdir(parents=True, exist_ok=True)
 repository_zip = (f"https://github.com/{REPOSITORY}/archive/refs/heads/" f"{quote(BRANCH, safe='')}.zip")
 content = "\n\n".join((
     "<div align='center'>"
-    "<h1>With This Desktop, I Summon...</h1>"
-    "<p><i>The finest pixels across heaven and earth.</i></p>"
-    "<p>A cursed collection of wallpapers capable of expanding domains, "
-    "activating neurons, and destroying your disk space. "
-    "Special grade backgrounds only. Nah, I'd touch grass.</p>"
+    "<h1>Wallpapers</h1>"
+    "<p>A curated collection of high-resolution wallpapers.</p>"
     "</div>",
 
     "<div align='center'>"
     f"<a href='{repository_zip}'>"
-    f"{badge('Repository Size', format_size(file_bytes), 'github')}"
+    f"{badge('Repository Size', format_size(file_bytes))}"
     "</a> "
     f"<a href='{repository_zip}'>"
-    f"{badge('Wallpapers', str(len(images)), 'googlephotos')}"
+    f"{badge('Wallpapers', str(len(images)))}"
     "</a>"
     "</div>",
 
-    "<h2 align='center'>Domain Expansion: Wallpaper Gallery</h2>",
+    "<h2 align='center'>Gallery</h2>",
 
     gallery(images),
 ))
 
-README_DIR.mkdir(parents=True, exist_ok=True)
 README_FILE.write_text(content + "\n", encoding="utf-8")
 
 print(f"README generated: {README_FILE}")
